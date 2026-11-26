@@ -1,1 +1,25 @@
 *.mp4
+
+# Signing keys & compiled Android packages
+*.jks
+*.keystore
+*.apk
+*.aab
+*.idsig
+red spade apk/
+red spade-network debug-apk*.zip
+
+# Python & local env caches
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Home directory dotfiles & local SDK/Gradle artifacts
+/.*
+!/.gitignore
+app/build/
+.gradle/
+local.properties
+red-spade-apk/
+red-spade-network-debug-apk*.zip

@@ -2,6 +2,7 @@ import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from verbage_controls import validate_studio_job
 
 
 def write_job_manifest(job: dict, mp4_path: Path, hls_path: Path) -> Path:
@@ -11,11 +12,13 @@ def write_job_manifest(job: dict, mp4_path: Path, hls_path: Path) -> Path:
         f"https://r3dpr1nts2ud10z.github.io/red-Spade-network/render_engine/{out_dir.as_posix()}",
     ).rstrip("/")
 
+    studio_meta = validate_studio_job(job)
     ts_files = sorted(p.name for p in out_dir.glob("seg_*.ts"))
     payload = {
         "job_id": job["job_id"],
         "channel_id": job["channel_id"],
         "title": job["title"],
+        "media_type": studio_meta["media_type"],
         "framing": job.get("framing", "educational_parody"),
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "streams": {
@@ -27,7 +30,20 @@ def write_job_manifest(job: dict, mp4_path: Path, hls_path: Path) -> Path:
             "master": mp4_path.name,
             "segments": ts_files,
         },
+        "controls": {
+            "verbage_enabled": True,
+            "lexicon_size": studio_meta["lexicon_size"],
+            "cues": studio_meta["resolved_cues"],
+            "bindings": job.get("controls", {}),
+        },
     }
+
+    if studio_meta["media_type"] == "show":
+        payload["series_meta"] = job.get("series_meta", {"season": 1, "episode": 1})
+    elif studio_meta["media_type"] == "movie":
+        payload["cinema_meta"] = job.get("cinema_meta", {"aspect_ratio": "2.39:1", "fps": 24})
+    elif studio_meta["media_type"] == "game":
+        payload["game_meta"] = job.get("game_meta", {"engine": "ikemen_ue_hybrid", "tick_rate": 60})
 
     manifest_out = out_dir / "feed_item.json"
     with open(manifest_out, "w", encoding="utf-8") as f:

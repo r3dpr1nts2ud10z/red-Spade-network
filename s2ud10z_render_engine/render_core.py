@@ -1,3 +1,4 @@
+from verbage_controls import validate_studio_job
 import json
 import os
 import subprocess
@@ -173,6 +174,8 @@ def stage_ffmpeg_broadcast(job: dict, video_in: Path, dry_run: bool = False) -> 
 def run_job(manifest_path: str, dry_run: bool = False) -> None:
     with open(manifest_path, "r", encoding="utf-8") as f:
         job = json.load(f)
+    studio_meta = validate_studio_job(job)
+    print(f"Media Type : {studio_meta['media_type']} | VERBAGE Cues: {len(studio_meta['resolved_cues'])}")
 
     work_dir = Path("/tmp/s2ud10z_work") / job["job_id"]
     work_dir.mkdir(parents=True, exist_ok=True)
