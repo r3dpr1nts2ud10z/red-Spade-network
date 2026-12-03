@@ -1,0 +1,63 @@
+{
+  "job_id": "rsn_movie_template",
+  "channel_id": "red-spade-main",
+  "title": "Untitled Feature Film",
+  "media_type": "movie",
+  "framing": "educational_parody",
+  "updated_at": "2026-11-28T04:02:33.205994+00:00",
+  "streams": {
+    "hls": "https://r3dpr1nts2ud10z.github.io/red-Spade-network/render_engine/out/rsn_movie_template/master.m3u8",
+    "mp4": "https://r3dpr1nts2ud10z.github.io/red-Spade-network/render_engine/out/rsn_movie_template/movie_1080p.mp4"
+  },
+  "files": {
+    "playlist": "master.m3u8",
+    "master": "movie_1080p.mp4",
+    "segments": [
+      "seg_000.ts"
+    ]
+  },
+  "controls": {
+    "verbage_enabled": true,
+    "lexicon_size": 10,
+    "cues": [
+      {
+        "at_sec": 0.0,
+        "phrase": "light up the ave",
+        "matched": true,
+        "domain": "atmosphere",
+        "action": "set_lighting",
+        "params": {
+          "preset": "90s_sodium_orange"
+        }
+      },
+      {
+        "at_sec": 2.5,
+        "phrase": "pull back wide",
+        "matched": true,
+        "domain": "smartspective",
+        "action": "camera_cut",
+        "params": {
+          "rig": "block_wide",
+          "fov": 75
+        }
+      },
+      {
+        "at_sec": 6.0,
+        "phrase": "push in tight",
+        "matched": true,
+        "domain": "smartspective",
+        "action": "camera_cut",
+        "params": {
+          "rig": "tight_closeup",
+          "fov": 35
+        }
+      }
+    ],
+    "bindings": {}
+  },
+  "cinema_meta": {
+    "aspect_ratio": "2.39:1",
+    "fps": 24,
+    "act_count": 3
+  }
+}
