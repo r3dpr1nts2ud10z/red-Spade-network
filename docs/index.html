@@ -282,7 +282,7 @@
 
     
   (async function hydrateChannelsFromFeed() {
-    const feedUrl = "https://r3dpr1nts2ud10z.github.io/red-Spade-network/s2ud10z_render_engine/out/channel_feed.json";
+    const feedUrl = "https://r3dpr1nt./s2ud10z_render_engine/out/channel_feed.json";
     const channelList = document.getElementById("channels");
     if (!channelList) return;
 
@@ -342,6 +342,87 @@
   </script>
 
 
+
+
+<script id="rsnLineupAutoEngine">
+(function(){
+  let lineupItems = [];
+  let currentIdx = 0;
+
+  function getVideoEl(){
+    return document.querySelector("video");
+  }
+
+  function playLineupIndex(idx){
+    if(!lineupItems.length) return;
+    currentIdx = ((idx % lineupItems.length) + lineupItems.length) % lineupItems.length;
+    const item = lineupItems[currentIdx];
+    const vid = getVideoEl();
+    if(vid && item && item.url){
+      const srcUrl = item.url.startsWith("docs/") ? item.url.replace(/^docs\//, "") : item.url;
+      if(vid.getAttribute("src") !== srcUrl){
+        vid.setAttribute("src", srcUrl);
+        vid.load();
+        vid.play().catch(()=>{});
+      }
+    }
+    const nowPlaying = document.querySelector("[data-rsn-now-playing]") || document.getElementById("nowPlaying");
+    if(nowPlaying && item){
+      nowPlaying.textContent = item.title || ("Slot " + item.slot);
+    }
+    document.querySelectorAll("[data-lineup-idx]").forEach((el, i)=>{
+      el.classList.toggle("active", i === currentIdx);
+    });
+  }
+
+  function renderLineupList(items){
+    const container = document.querySelector("[data-rsn-lineup], #lineupList, .channel-list, .playlist, aside .space-y-2, aside .flex-col");
+    if(!container || !items.length) return;
+    const existingCards = container.querySelectorAll("button, [role='button'], .lineup-item, .channel-item");
+    if(existingCards.length >= items.length){
+      items.forEach((item, i)=>{
+        const card = existingCards[i];
+        card.setAttribute("data-lineup-idx", String(i));
+        card.onclick = ()=>playLineupIndex(i);
+        const titleNode = card.querySelector("h2, h3, .title, strong") || card;
+        if(titleNode && item.title) titleNode.textContent = item.title;
+      });
+      return;
+    }
+  }
+
+  function bindAutoRotate(){
+    const vid = getVideoEl();
+    if(!vid || vid.dataset.rsnBound) return;
+    vid.dataset.rsnBound = "1";
+    vid.addEventListener("ended", ()=>{
+      playLineupIndex(currentIdx + 1);
+    });
+  }
+
+  window.addEventListener("keydown", (e)=>{
+    if(!lineupItems.length) return;
+    if(e.key === "ArrowDown"){
+      e.preventDefault();
+      playLineupIndex(currentIdx + 1);
+    } else if(e.key === "ArrowUp"){
+      e.preventDefault();
+      playLineupIndex(currentIdx - 1);
+    }
+  });
+
+  fetch("./lineup.json?t=" + Date.now())
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if(data && Array.isArray(data.items) && data.items.length > 0){
+        lineupItems = data.items;
+        renderLineupList(lineupItems);
+        bindAutoRotate();
+      }
+    })
+    .catch(()=>{});
+})();
+</script>
 
 </body>
 </html>

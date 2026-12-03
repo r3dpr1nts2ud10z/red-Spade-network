@@ -2,5 +2,66 @@
   "network": "RED SPADE NETWORK",
   "mode": "24_7_ROTATING_LINEUP",
   "vastTagUrl": "",
-  "items": []
+  "items": [
+    {
+      "id": "rsn_slot_01",
+      "slot": "01",
+      "title": "01 \u2022 Main Broadcast",
+      "category": "01 \u2022 Main Broadcast",
+      "format": "MP4",
+      "url": "./s2ud10z_render_engine/out/rsn_axem_003/episode.mp4",
+      "hlsUrl": "./s2ud10z_render_engine/out/rsn_axem_003/master.m3u8",
+      "durationSec": 4258
+    },
+    {
+      "id": "rsn_slot_02",
+      "slot": "02",
+      "title": "02 \u2022 Live Events",
+      "category": "01 \u2022 Main Broadcast",
+      "format": "MP4",
+      "url": "./s2ud10z_render_engine/out/rsn_ep_002/episode.mp4",
+      "hlsUrl": "./s2ud10z_render_engine/out/rsn_ep_002/master.m3u8",
+      "durationSec": 15
+    },
+    {
+      "id": "rsn_slot_03",
+      "slot": "03",
+      "title": "03 \u2022 On-Demand Vault",
+      "category": "02 \u2022 Guarded Vault & Test",
+      "format": "MP4",
+      "url": "./s2ud10z_render_engine/out/rsn_piranha_001/episode_1080p.mp4",
+      "hlsUrl": "./s2ud10z_render_engine/out/rsn_piranha_001/master.m3u8",
+      "durationSec": 15
+    },
+    {
+      "id": "rsn_slot_04",
+      "slot": "04",
+      "title": "04 \u2022 Tax Season Breakdown: Street Math vs. Reality",
+      "category": "03 \u2022 Studio Episodes",
+      "format": "MP4",
+      "url": "./s2ud10z_render_engine/out/rsn_piranha_001/episode_1080p.mp4",
+      "hlsUrl": "./s2ud10z_render_engine/out/rsn_piranha_001/master.m3u8",
+      "durationSec": 15
+    },
+    {
+      "id": "rsn_slot_05",
+      "slot": "05",
+      "title": "05 \u2022 Ingest Test Clip",
+      "category": "02 \u2022 Guarded Vault & Test",
+      "format": "MP4",
+      "url": "./s2ud10z_render_engine/out/ingest_test/episode.mp4",
+      "hlsUrl": "./s2ud10z_render_engine/out/ingest_test/master.m3u8",
+      "durationSec": 15
+    },
+    {
+      "id": "rsn_slot_06",
+      "slot": "06",
+      "title": "06 \u2022 Episode Two / Movie Template",
+      "category": "03 \u2022 Studio Episodes",
+      "format": "MP4",
+      "url": "./s2ud10z_render_engine/out/rsn_movie_template/movie_1080p.mp4",
+      "hlsUrl": "./s2ud10z_render_engine/out/rsn_movie_template/master.m3u8",
+      "durationSec": 15
+    }
+  ]
 }
