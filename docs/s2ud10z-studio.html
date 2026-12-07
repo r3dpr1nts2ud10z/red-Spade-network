@@ -122,7 +122,21 @@
           </div>
         </div>
       </div>
-    </section>
+    
+      <div id="rsnPreviewBox" style="margin-top:14px;padding-top:14px;border-top:1px solid #262b36;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="font-size:12px;font-weight:600;color:#e2e8f0;">Live Stream Previewer (HLS .m3u8 / MP4)</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button id="rsnLoadPreviewBtn" type="button" style="padding:6px 12px;border-radius:6px;border:0;background:#2563eb;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Load Preview</button>
+            <a id="rsnM3u8Link" href="#" target="_blank" rel="noopener" style="font-size:12px;color:#60a5fa;">master.m3u8</a>
+            <a id="rsnMp4Link" href="#" target="_blank" rel="noopener" style="font-size:12px;color:#34d399;">episode.mp4</a>
+          </div>
+        </div>
+        <video id="rsnVideoPlayer" controls playsinline preload="metadata" style="width:100%;max-height:320px;background:#000;border-radius:8px;border:1px solid #262b36;"></video>
+        <div id="rsnPreviewStatus" style="margin-top:6px;font-size:11px;color:#94a3b8;">Ready — defaults to latest test job (rsn_bve_vhs_test) or current Job ID.</div>
+      </div>
+
+</section>
 
     <!-- 02: SIX-SLOT LINEUP BOARD + MONITOR PREVIEW -->
     <section class="rounded-2xl bg-studio-panel border border-studio-border p-5 space-y-4">
@@ -844,6 +858,72 @@ MAIN SCENE CUT: Back to the heat before the brakes lock.</textarea>
   renderCmd();
 })();
 </script>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+    <script>
+    (function() {
+      const btn = document.getElementById("rsnLoadPreviewBtn");
+      const jobEl = document.getElementById("rsnJobId");
+      const vid = document.getElementById("rsnVideoPlayer");
+      const m3u8A = document.getElementById("rsnM3u8Link");
+      const mp4A = document.getElementById("rsnMp4Link");
+      const statusEl = document.getElementById("rsnPreviewStatus");
+      if (!btn || !vid) return;
+
+      let hlsInstance = null;
+
+      function getUrls() {
+        const rawJob = (jobEl && jobEl.value.trim()) || "rsn_bve_vhs_test";
+        const job = encodeURIComponent(rawJob);
+        const base = `https://r3dpr1nts2ud10z.github.io/red-Spade-network/s2ud10z_render_engine/out/${job}`;
+        return { rawJob, m3u8: `${base}/master.m3u8`, mp4: `${base}/episode.mp4` };
+      }
+
+      function syncLinks() {
+        const { m3u8, mp4 } = getUrls();
+        if (m3u8A) m3u8A.href = m3u8;
+        if (mp4A) mp4A.href = mp4;
+      }
+
+      function loadStream() {
+        const { rawJob, m3u8, mp4 } = getUrls();
+        syncLinks();
+        if (hlsInstance) {
+          hlsInstance.destroy();
+          hlsInstance = null;
+        }
+        statusEl.textContent = `Loading ${rawJob} (${m3u8})...`;
+
+        if (vid.canPlayType("application/vnd.apple.mpegurl")) {
+          vid.src = m3u8;
+          vid.play().catch(() => {});
+        } else if (window.Hls && window.Hls.isSupported()) {
+          hlsInstance = new window.Hls();
+          hlsInstance.loadSource(m3u8);
+          hlsInstance.attachMedia(vid);
+          hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
+            statusEl.textContent = `Playing HLS stream for ${rawJob}`;
+            vid.play().catch(() => {});
+          });
+          hlsInstance.on(window.Hls.Events.ERROR, () => {
+            statusEl.textContent = `HLS not ready yet — falling back to ${mp4}`;
+            vid.src = mp4;
+          });
+        } else {
+          vid.src = mp4;
+          statusEl.textContent = `Playing MP4 fallback for ${rawJob}`;
+        }
+      }
+
+      if (jobEl) {
+        jobEl.addEventListener("input", syncLinks);
+        jobEl.addEventListener("change", syncLinks);
+      }
+      btn.addEventListener("click", loadStream);
+      syncLinks();
+    })();
+    </script>
 
 </body>
 </html>
