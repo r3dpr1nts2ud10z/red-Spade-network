@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R3DPR1NT S2UD10Z // GRAFF R0QQ + BR0ADWAY Local Twin</title>
+  <style>
+    :root {
+      --bg: #08090d;
+      --panel: rgba(14, 17, 24, 0.88);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --amber: #ff8a1f;
+      --cyan: #22d3ee;
+      --magenta: #f43f8e;
+      --emerald: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #viewport:active { cursor: grabbing; }
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      border-radius: 10px;
+      padding: 10px 14px;
+      pointer-events: auto;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.08em; color: var(--amber); font-size: 13px; }
+    .sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .stats { display: flex; gap: 16px; align-items: center; font-size: 12px; }
+    .stat strong { color: var(--emerald); font-size: 14px; }
+    .hud-bottom {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; max-width: 78vw; }
+    button {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 120ms ease;
+    }
+    button:hover { border-color: var(--cyan); color: var(--cyan); }
+    button.active { background: rgba(255, 138, 31, 0.18); border-color: var(--amber); color: var(--amber); }
+    .preview-box {
+      width: 280px;
+      pointer-events: auto;
+      cursor: zoom-in;
+      transition: width 160ms ease;
+    }
+    .preview-box.expanded {
+      width: 560px;
+      cursor: zoom-out;
+    }
+    .preview-box img {
+      width: 100%;
+      height: 158px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: block;
+      margin-top: 6px;
+      background: #050608;
+    }
+    .preview-box.expanded img {
+      height: 315px;
+    }
+    #status { color: var(--cyan); font-size: 11px; margin-top: 4px; }
+    #milestoneBanner { color: var(--amber); font-size: 11px; margin-top: 2px; min-height: 14px; }
+  </style>
+
+<style id="s2ud10zPolishCSS">
+  .hud-bottom, .controls, #controls {
+    max-width: 96vw !important;
+    gap: 6px !important;
+  }
+  .hud-bottom button, .controls button, #controls button, button.btn {
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+    border-radius: 6px !important;
+    letter-spacing: 0.4px;
+  }
+</style>
+
+</head>
+<body>
+  <canvas id="viewport3d" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;"></canvas>
+
+  <div class="hud-top">
+    <div class="card">
+      <div class="brand">R3DPR1NT S2UD10Z // LOCAL 3D TWIN</div>
+      <div class="sub" id="stageLabel">STAGE 00: BUSHWICK RINK (GRAFF R0QQ) • DJ: RON G</div>
+      <div id="status">Drag to orbit • Scroll to zoom • Milestone every 3 laps</div>
+      <div id="milestoneBanner"></div>
+    </div>
+    <div class="card stats">
+      <div class="stat">LAPS: <strong id="lapsVal">3</strong></div>
+      <div class="stat">GATES: <strong id="gatesVal">2</strong></div>
+      <div class="stat">TOKENS: <strong id="tokensVal">40</strong></div>
+      <div class="stat">EST $: <strong id="usdVal">$2.00</strong></div>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="controls">
+      <button id="btnStage00" class="active" onclick="setStage(0)">00 BUSHWICK RINK</button>
+      <button id="btnStage01" onclick="setStage(1)">01 MYRTLE–BROADWAY</button>
+      <button onclick="addLap()">+ SKATE LAP (+10)</button>
+      <button onclick="hitGate('GATE_A_CYAN')">GATE A (+5)</button>
+      <button onclick="hitGate('GATE_B_AMBER')">GATE B (+5)</button>
+      <button onclick="syncTelemetry()">FETCH JSON</button>
+      <button onclick="saveTelemetryJson()">SAVE JSON</button>
+      <button onclick="copyTelemetryJson()">COPY JSON</button>
+      <button onclick="loadLatestRender()">LOAD STAGE PNG</button>
+    <button class="btn" id="btnVibe" onclick="cycleSkateVibe()">VIBE: BRONX GRIT</button><button class="btn" id="btnGroove" onclick="cycleGrooveTrack()">GROOVE: RON G</button><button class="btn" id="btnTrick" onclick="triggerSkateTrick()" style="border-color:#ec4899;color:#f472b6;">TRICK [E]</button><button class="btn" id="btnPullSkin" onclick="pullLiveSkins()" style="border-color:#38bdf8;color:#7dd3fc;">PULL SKINS</button><button class="btn" id="btnEarnTokens" onclick="toggleEarnModal(true)" style="border-color:#f59e0b;color:#fbbf24;">EARN TOKENS</button><button class="btn" id="btnLiveSkin" onclick="toggleLiveSkin()" style="border-color:#22d3ee;color:#67e8f9;">LIVE SKIN: ON</button>
+    </div>
+
+    <div class="card preview-box" onclick="this.classList.toggle('expanded')" title="Click to expand/collapse render preview">
+      <div class="sub">CYCLES RENDER PREVIEW</div>
+      <img id="renderImg" src="renders/00_bushwick_rink_0004.png" alt="Cycles render" onerror="this.alt='Render not loaded yet'" />
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("viewport");
+    const canvas = document.getElementById("viewport3d"); const ctx = null;
+
+    let stageIndex = 0;
+    let laps = 3;
+    let gates = 2;
+    let tokensPerLap = 10;
+    let gateBonus = 5;
+    let milestoneStep = 3;
+    let lastMilestoneLap = 3;
+    let yaw = -0.55;
+    let pitch = 0.42;
+    let dist = 34;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+    let animTime = 0;
+
+    function resize() {
+      canvas.width = window.innerWidth * devicePixelRatio;
+      canvas.height = window.innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    canvas.addEventListener("mousedown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener("mouseup", () => { dragging = false; });
+    window.addEventListener("mousemove", (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.008;
+      pitch = Math.max(0.12, Math.min(1.25, pitch + (e.clientY - lastY) * 0.008));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      dist = Math.max(14, Math.min(70, dist + e.deltaY * 0.02));
+    }, { passive: false });
+
+    function getTelemetryPayload() {
+      const total = laps * tokensPerLap + gates * gateBonus;
+      return {
+        studio: "R3DPR1NT S2UD10Z",
+        mode: stageIndex === 0 ? "GRAFF_R0QQ" : "BR0ADWAY",
+        teaser_for: "BR0ADWAY",
+        resident_dj: "Ron G",
+        lap_count: laps,
+        tokens_per_lap: tokensPerLap,
+        gates_hit: gates,
+        survey_gate_bonus: gateBonus,
+        token_balance: total,
+        payout_usd_est: Number((total * 0.05).toFixed(2)),
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    function refreshStats() {
+      const payload = getTelemetryPayload();
+      document.getElementById("lapsVal").textContent = laps;
+      document.getElementById("gatesVal").textContent = gates;
+      document.getElementById("tokensVal").textContent = payload.token_balance;
+      document.getElementById("usdVal").textContent = "$" + payload.payout_usd_est.toFixed(2);
+    }
+
+    function checkLapMilestone() {
+      if (laps > 0 && laps % milestoneStep === 0 && laps > lastMilestoneLap) {
+        lastMilestoneLap = laps;
+        gates += 1;
+        document.getElementById("milestoneBanner").textContent =
+          "MILESTONE HIT (" + laps + " LAPS): +1 AUTO GATE BONUS • BR0ADWAY TEASER UNLOCK READY";
+      }
+    }
+
+    function addLap() {
+      laps += 1;
+      checkLapMilestone();
+      refreshStats();
+      document.getElementById("status").textContent = "Completed lap #" + laps + " (+10 tokens)";
+    }
+
+    function hitGate(name) {
+      gates += 1;
+      refreshStats();
+      document.getElementById("status").textContent = "Triggered " + name + " (+5 survey bonus)";
+    }
+
+    function setStage(idx) {
+      stageIndex = idx;
+      document.getElementById("btnStage00").classList.toggle("active", idx === 0);
+      document.getElementById("btnStage01").classList.toggle("active", idx === 1);
+      document.getElementById("stageLabel").textContent = idx === 0
+        ? "STAGE 00: BUSHWICK RINK (GRAFF R0QQ) • DJ: RON G"
+        : "STAGE 01: MYRTLE–BROADWAY (BR0ADWAY) • J/M/Z VIADUCT";
+      loadLatestRender();
+    }
+
+    async function syncTelemetry() {
+      try {
+        const res = await fetch("telemetry/rink_lap_state.json?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (typeof data.lap_count === "number") {
+          laps = data.lap_count;
+          lastMilestoneLap = Math.floor(laps / milestoneStep) * milestoneStep;
+        }
+        if (typeof data.gates_hit === "number") gates = data.gates_hit;
+        if (typeof data.tokens_per_lap === "number") tokensPerLap = data.tokens_per_lap;
+        if (typeof data.survey_gate_bonus === "number") gateBonus = data.survey_gate_bonus;
+        refreshStats();
+        document.getElementById("status").textContent = "Synced telemetry/rink_lap_state.json";
+      } catch (err) {
+        document.getElementById("status").textContent = "Telemetry JSON not fetched (" + err.message + ")";
+      }
+    }
+
+    function saveTelemetryJson() {
+      const jsonStr = JSON.stringify(getTelemetryPayload(), null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rink_lap_state.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("status").textContent = "Downloaded rink_lap_state.json (move to telemetry/ if desired)";
+    }
+
+    async function copyTelemetryJson() {
+      const jsonStr = JSON.stringify(getTelemetryPayload(), null, 2);
+      try {
+        await navigator.clipboard.writeText(jsonStr);
+        document.getElementById("status").textContent = "Copied telemetry JSON to clipboard";
+      } catch (err) {
+        document.getElementById("status").textContent = "Clipboard blocked; use SAVE JSON";
+      }
+    }
+
+    function loadLatestRender() {
+      const img = document.getElementById("renderImg");
+      const file = stageIndex === 0 ? "renders/00_bushwick_rink_0004.png" : "renders/01_myrtle_broadway_0017.png";
+      img.src = file + "?t=" + Date.now();
+      document.getElementById("status").textContent = "Loaded " + file;
+    }
+
+    function rotateLocal(lx, ly, lz, yawAngle) {
+      const c = Math.cos(yawAngle), s = Math.sin(yawAngle);
+      return [lx * c - ly * s, lx * s + ly * c, lz];
+    }
+
+    function project(x, y, z) {
+      const cx = Math.cos(yaw), sx = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const x1 = x * cx - y * sx;
+      const y1 = x * sx + y * cx;
+      const y2 = y1 * cp - z * sp;
+      const z2 = y1 * sp + z * cp;
+      const depth = dist + y2;
+      const fov = Math.min(window.innerWidth, window.innerHeight) * 0.95;
+      const scale = fov / Math.max(4, depth);
+      return {
+        x: window.innerWidth * 0.5 + x1 * scale,
+        y: window.innerHeight * 0.54 - z2 * scale,
+        depth
+      };
+    }
+
+    function drawPoly(pts, fill, stroke, lineWidth = 1.5) {
+      if (!pts.length) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+    }
+
+    function drawBox(x, y, z, sx, sy, sz, fill, stroke) {
+      const hx = sx * 0.5, hy = sy * 0.5;
+      const c = [
+        project(x - hx, y - hy, z),
+        project(x + hx, y - hy, z),
+        project(x + hx, y + hy, z),
+        project(x - hx, y + hy, z),
+        project(x - hx, y - hy, z + sz),
+        project(x + hx, y - hy, z + sz),
+        project(x + hx, y + hy, z + sz),
+        project(x - hx, y + hy, z + sz),
+      ];
+      const faces = [
+        [c[0], c[1], c[2], c[3]],
+        [c[4], c[5], c[6], c[7]],
+        [c[0], c[1], c[5], c[4]],
+        [c[2], c[3], c[7], c[6]],
+        [c[1], c[2], c[6], c[5]],
+        [c[3], c[0], c[4], c[7]],
+      ];
+      faces.sort((a, b) => ((b[0].depth + b[2].depth) * 0.5) - ((a[0].depth + a[2].depth) * 0.5));
+      for (const f of faces) drawPoly(f, fill, stroke, 1);
+    }
+
+    function drawArticulatedCharacter(wx, wy, wz, charYaw, suitColor, accentColor, isSkater, phase = 0) {
+      const stride = isSkater ? Math.sin(animTime * 4.2 + phase) * 0.24 : 0.0;
+      const lean = isSkater ? 0.16 : 0.0;
+
+      const parts = [
+        // Front & back legs
+        { lx: 0.14, ly: stride, lz: 0.08, sx: 0.15, sy: 0.18, sz: 0.62, fill: suitColor, stroke: "#090b10" },
+        { lx: -0.14, ly: -stride, lz: 0.08, sx: 0.15, sy: 0.18, sz: 0.62, fill: suitColor, stroke: "#090b10" },
+        // Torso
+        { lx: 0, ly: lean, lz: 0.68, sx: 0.44, sy: 0.26, sz: 0.56, fill: suitColor, stroke: accentColor },
+        // Arms
+        { lx: 0.30, ly: -stride * 0.7, lz: 0.74, sx: 0.12, sy: 0.14, sz: 0.44, fill: accentColor, stroke: "#090b10" },
+        { lx: -0.30, ly: stride * 0.7, lz: 0.74, sx: 0.12, sy: 0.14, sz: 0.44, fill: accentColor, stroke: "#090b10" },
+        // Head + beanie/cap
+        { lx: 0, ly: lean * 1.2, lz: 1.26, sx: 0.24, sy: 0.24, sz: 0.24, fill: "#8c583a", stroke: "#090b10" },
+        { lx: 0, ly: lean * 1.2, lz: 1.46, sx: 0.26, sy: 0.26, sz: 0.14, fill: isSkater ? "#f3f4f6" : accentColor, stroke: "#090b10" },
+      ];
+
+      if (isSkater) {
+        parts.push({ lx: 0.14, ly: stride + 0.06, lz: 0.0, sx: 0.16, sy: 0.28, sz: 0.10, fill: "#111318", stroke: "#22d3ee" });
+        parts.push({ lx: -0.14, ly: -stride + 0.06, lz: 0.0, sx: 0.16, sy: 0.28, sz: 0.10, fill: "#111318", stroke: "#22d3ee" });
+      }
+
+      for (const p of parts) {
+        const [rx, ry, rz] = rotateLocal(p.lx, p.ly, p.lz, charYaw);
+        drawBox(wx + rx, wy + ry, wz + rz, p.sx, p.sy, p.sz, p.fill, p.stroke);
+      }
+    }
+
+    function renderRink() {
+      const oval = [];
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        oval.push(project(21 * Math.cos(a), 11 * Math.sin(a), 0));
+      }
+      drawPoly(oval, "rgba(72, 38, 16, 0.55)", "#f43f8e", 2.5);
+
+      // DJ booth + Ron G stand-in
+      drawBox(0, 12.5, 0, 6.5, 2.4, 1.6, "#181a22", "#ff8a1f");
+      drawArticulatedCharacter(0, 12.6, 1.6, Math.PI, "#1f2937", "#22d3ee", false, 0);
+
+      // Survey gates
+      drawBox(-8, -7.5, 0, 0.4, 2.4, 2.8, "rgba(34,211,238,0.22)", "#22d3ee");
+      drawBox(8, -7.5, 0, 0.4, 2.4, 2.8, "rgba(255,138,31,0.22)", "#ff8a1f");
+
+      // 6 articulated Graff R0QQ skaters
+      const colors = [
+        ["#f59e0b", "#111827"],
+        ["#e5e7eb", "#111827"],
+        ["#ef4444", "#fbbf24"],
+        ["#3b82f6", "#f3f4f6"],
+        ["#f59e0b", "#f43f8e"],
+        ["#22d3ee", "#111827"],
+      ];
+      for (let i = 0; i < 6; i++) {
+        const ang = animTime * 0.55 + (i * Math.PI) / 3;
+        const sx = 17.5 * Math.cos(ang);
+        const sy = 9.0 * Math.sin(ang);
+        const tx = -17.5 * Math.sin(ang);
+        const ty = 9.0 * Math.cos(ang);
+        const tangentYaw = Math.atan2(ty, tx);
+        drawArticulatedCharacter(sx, sy, 0.06, tangentYaw, colors[i][0], colors[i][1], true, i * 1.1);
+      }
+    }
+
+    let liveSkin = true;
+    function toggleLiveSkin() {
+      liveSkin = !liveSkin;
+      const btn = document.getElementById("btnLiveSkin");
+      if (btn) {
+        btn.textContent = liveSkin ? "LIVE SKIN: ON" : "LIVE SKIN: WIRE";
+        btn.style.borderColor = liveSkin ? "#22d3ee" : "#64748b";
+        btn.style.color = liveSkin ? "#67e8f9" : "#cbd5e1";
+      }
+      if (typeof setStatus === "function") {
+        setStatus(liveSkin ? "Live Street Skin active (90s NYC + R42 El)" : "Tactical Twin wireframe active");
+      }
+    }
+
+    function drawSkinnedBox(x, y, z, sx, sy, sz, fillCol, strokeCol, trimCol = null, lw = 1.5) {
+      drawBox(x, y, z, sx, sy, sz, fillCol, strokeCol, lw);
+      if (liveSkin && trimCol) {
+        drawBox(x, y, z + sz * 0.78, sx * 1.01, sy * 1.01, Math.max(0.08, sz * 0.16), trimCol, strokeCol, 1);
+      }
+    }
+
+    function renderBroadway() {
+      const skin = typeof liveSkin === "undefined" ? true : liveSkin;
+      const t = typeof animTime === "undefined" ? 0 : animTime;
+
+      // Wet asphalt Myrtle-Broadway intersection + subtle street reflection sheen
+      drawPoly([
+        project(-26, -22, 0),
+        project(26, -22, 0),
+        project(26, 22, 0),
+        project(-26, 22, 0),
+      ], skin ? "rgba(18, 22, 32, 0.90)" : "rgba(16, 18, 26, 0.78)", skin ? "#38bdf8" : "#ff8a1f", 2);
+
+      if (skin) {
+        drawPoly([
+          project(-9.5, -8.6, 0.02),
+          project(-1.5, -8.6, 0.02),
+          project(-1.5, -7.8, 0.02),
+          project(-9.5, -7.8, 0.02),
+        ], "rgba(226, 232, 240, 0.22)", "rgba(226, 232, 240, 0.45)", 1);
+      }
+
+      // 1. SOUTH-EAST STOREFRONT ROW: Popeyes + Checkers + Dunkin' Donuts
+      drawSkinnedBox(-3.8, -5.2, 0, 5.6, 4.8, 4.4, skin ? "#c2410c" : "#ea580c", "#fde047", skin ? "#fb923c" : null);
+      drawBox(-3.8, -7.62, 0.35, 4.6, 0.14, 1.9, skin ? "rgba(254, 240, 138, 0.65)" : "rgba(254, 240, 138, 0.48)", "#fbbf24");
+
+      drawSkinnedBox(-8.8, -5.2, 0, 4.4, 4.8, 4.4, skin ? "#7f1d1d" : "#991b1b", "#f87171", skin ? "#ef4444" : null);
+      drawBox(-8.8, -7.62, 0.35, 3.6, 0.14, 1.9, skin ? "rgba(254, 240, 138, 0.58)" : "rgba(254, 240, 138, 0.42)", "#fbbf24");
+
+      drawSkinnedBox(-13.2, -5.2, 0, 4.4, 4.8, 4.4, skin ? "#9a3412" : "#c2410c", "#fb923c", skin ? "#f97316" : null);
+
+      // 2. ACROSS THE STREET: Myrtle Av (J Z M) Entrance Canopy + Green Globe + Big Boyz Deli
+      const sx = 3.2, sy = 4.5;
+      for (let i = 0; i < 8; i++) {
+        drawBox(sx, sy - 3.2 + i * 0.38, i * 0.26, 2.4, 0.40, 0.26, i === 0 ? "#d97706" : (skin ? "#334155" : "#27272a"), "#0f766e");
+      }
+      drawSkinnedBox(sx, sy + 0.6, 4.1, 3.4, 3.0, 0.34, skin ? "#065f46" : "#0d4f49", "#22d3ee", skin ? "#10b981" : null);
+      drawBox(sx, sy - 0.85, 3.45, 2.6, 0.14, 0.78, "#090b10", "#ff8a1f");
+      drawBox(sx + 1.45, sy - 0.90, 3.45, 0.42, 0.42, 0.42, "#16a34a", "#4ade80");
+      drawSkinnedBox(7.6, 5.2, 0, 4.6, 4.4, 4.2, skin ? "#881337" : "#7f1d1d", "#f43f8e", skin ? "#fb7185" : null);
+
+      // 3. TERRACOTTA ELEVATED MEZZANINE BRIDGE + YELLOW STEEL COLUMNS
+      drawSkinnedBox(-1.5, 1.8, 5.4, 12.5, 4.2, 2.85, skin ? "#9f1239" : "#7c2d2a", "#fda4af", skin ? "#fb7185" : null);
+      for (const [cx, cy] of [[-7.5, -2.2], [1.8, -2.2], [-7.5, 3.5], [1.8, 3.5]]) {
+        drawSkinnedBox(cx, cy, 0, 0.75, 0.75, 8.6, skin ? "#ca8a04" : "#a16207", "#facc15", skin ? "#fde047" : null);
+      }
+
+      // 4. ACTIVE ELEVATED TRACKS, YELLOW TACTILE PLATFORMS & R42 STAINLESS J TRAIN
+      drawBox(0, 0, 8.5, 52, 7.6, 0.55, skin ? "#1e293b" : "#1f2430", "#22d3ee");
+      drawBox(0, -2.8, 9.05, 44, 2.4, 0.35, skin ? "#334155" : "#262936", "#94a3b8");
+      drawBox(0, -1.68, 9.35, 44, 0.32, 0.08, "#facc15", "#eab308");
+      drawBox(0, 2.8, 9.05, 44, 2.4, 0.35, skin ? "#334155" : "#262936", "#94a3b8");
+      drawBox(0, 1.68, 9.35, 44, 0.32, 0.08, "#facc15", "#eab308");
+
+      // Commuters waiting on active platforms with subtle live idle motion
+      const sway = skin ? Math.sin(t * 2.2) * 0.08 : 0;
+      drawArticulatedCharacter(-9.5 + sway, -2.9, 9.4, 1.57, "#1e293b", "#22d3ee", false, 0.1);
+      drawArticulatedCharacter(-4.8, -2.7 + sway * 0.6, 9.4, 1.45, "#d97706", "#fef08a", false, 0.6);
+      drawArticulatedCharacter(3.5 - sway, 2.9, 9.4, -1.55, "#be123c", "#fda4af", false, 1.1);
+
+      // R42 Stainless J Train rolling smoothly along the elevated tracks
+      const trainDrift = Math.sin(t * 0.55) * 2.4;
+      for (const baseCx of [-13.0, -1.2, 10.6]) {
+        const cx = baseCx + trainDrift;
+        drawSkinnedBox(cx, -0.35, 9.15, 11.2, 2.45, 2.65, skin ? "#cbd5e1" : "#94a3b8", "#f8fafc", skin ? "#e2e8f0" : null);
+        for (const wx of [-4.0, -2.0, 0.0, 2.0, 4.0]) {
+          drawBox(cx + wx, -1.59, 10.25, 1.1, 0.08, 0.85, "#fef08a", "#f59e0b");
+        }
+      }
+      const cabX = -13.0 + trainDrift - 5.65;
+      drawBox(cabX, -1.05, 9.65, 0.14, 0.38, 0.22, "#fef9c3", "#fde047");
+      drawBox(cabX, 0.35, 9.65, 0.14, 0.38, 0.22, "#fef9c3", "#fde047");
+      drawBox(cabX, 0.38, 10.75, 0.14, 0.46, 0.46, "#9a3412", "#fdba74");
+
+      // 5. ABANDONED OVERHEAD DISCONTINUED MYRTLE AVE EL + INTERLOCKING TOWER
+      drawSkinnedBox(2.2, 0, 13.3, 3.2, 34, 2.2, skin ? "#2d6a58" : "#365347", "#6ee7b7", skin ? "#5eead4" : null);
+      drawSkinnedBox(5.8, 0, 13.3, 3.2, 34, 2.2, skin ? "#2d6a58" : "#365347", "#6ee7b7", skin ? "#5eead4" : null);
+      drawBox(4.0, 0, 13.1, 6.8, 34, 0.45, skin ? "#334155" : "#1e293b", "#94a3b8");
+      drawSkinnedBox(4.2, -5.2, 14.7, 4.6, 5.4, 3.4, skin ? "#9a3412" : "#7c2d12", "#fb923c", skin ? "#fdba74" : null);
+
+      // Street-level BR0ADWAY cast on sidewalk with live idle motion
+      drawArticulatedCharacter(-5.5 + sway, -10.2, 0, -0.45 + sway * 0.5, "#9a3412", "#fbbf24", false, 0.2);
+      drawArticulatedCharacter(-2.8, -9.4 + sway * 0.5, 0, -0.65, "#1e293b", "#22d3ee", false, 0.8);
+      drawArticulatedCharacter(1.2 - sway * 0.5, -2.5, 0, 2.4, "#b45309", "#f43f8e", false, 1.4);
+    }
+
+    function loop() {
+      animTime += 0.016;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (stageIndex === 0) renderRink();
+      else renderBroadway();
+      requestAnimationFrame(loop);
+    }
+
+    refreshStats();
+    syncTelemetry();
+    loop();
+  </script>
+
+<div id="earnModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:999;align-items:center;justify-content:center;font-family:monospace;color:#e2e8f0;">
+  <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:20px;max-width:440px;width:92%;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong style="color:#38bdf8;">S2UD10Z // SKATE ECONOMY &amp; REWARD HUB</strong>
+      <button onclick="toggleEarnModal(false)" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:3px 9px;border-radius:6px;cursor:pointer;font-family:monospace;">X</button>
+    </div>
+    <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0 0 12px 0;">
+      <b>Left/Right</b> steer &bull; <b>Up/Down</b> fwd/rev &bull; <b>Space</b> boost &bull; <b>E</b> trick &bull; Drag to orbit, scroll to zoom.
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button onclick="claimRewardChannel('REWARDED_AD',20)" style="background:#0284c7;border:none;color:#fff;padding:8px 12px;border-radius:6px;cursor:pointer;font-family:monospace;font-size:12px;">+20 AD</button>
+      <button onclick="claimRewardChannel('SURVEY_WALL',50)" style="background:#059669;border:none;color:#fff;padding:8px 12px;border-radius:6px;cursor:pointer;font-family:monospace;font-size:12px;">+50 OFFER</button>
+      <button onclick="buySkateUpgrade(25)" style="background:#7c3aed;border:none;color:#fff;padding:8px 12px;border-radius:6px;cursor:pointer;font-family:monospace;font-size:12px;">SPEND 25 FLEX</button>
+    </div>
+    <div id="rewardLog" style="font-size:11px;color:#cbd5e1;background:#020617;border:1px solid #1e293b;border-radius:8px;padding:10px;max-height:100px;overflow:auto;">Polished 3D Rink engine ready.</div>
+  </div>
+</div>
+<script id="s2ud10zPolished3D">
+(function(){
+  const vibes=[
+    {name:"BRONX GRIT",boot:"#facc15",plate:"#ea580c",wheel:"#fef08a",jacket:"#f97316",trail:"#fb923c",skyTop:"#140e0a",skyBot:"#090706",floorA:"#261b12",floorB:"#16100b",ring:"#f59e0b",glow:"rgba(245,158,11,0.22)"},
+    {name:"90S NEON",boot:"#22d3ee",plate:"#ec4899",wheel:"#a5f3fc",jacket:"#06b6d4",trail:"#22d3ee",skyTop:"#091226",skyBot:"#050812",floorA:"#0f1d36",floorB:"#091122",ring:"#22d3ee",glow:"rgba(34,211,238,0.22)"},
+    {name:"MIDNIGHT CHROME",boot:"#f8fafc",plate:"#38bdf8",wheel:"#c084fc",jacket:"#6366f1",trail:"#a78bfa",skyTop:"#110d24",skyBot:"#070612",floorA:"#1b1633",floorB:"#0e0b1d",ring:"#a78bfa",glow:"rgba(167,139,250,0.22)"},
+    {name:"CANDY RINK",boot:"#f472b6",plate:"#facc15",wheel:"#4ade80",jacket:"#ec4899",trail:"#f472b6",skyTop:"#210c1e",skyBot:"#0d060c",floorA:"#2e1229",floorB:"#180915",ring:"#f472b6",glow:"rgba(244,114,182,0.22)"}
+  ];
+  const grooves=[
+    {name:"RON G",bpm:96,freq:110},
+    {name:"VIADUCT",bpm:108,freq:130.81},
+    {name:"BOUNCE",bpm:118,freq:146.83}
+  ];
+  let vi=0,gi=0,actx=null,lastB=-1,liveS=true,sImg=null;
+  const keys={},trail=[],sparks=[];
+  const sk={x:0,y:65,vx:0,vy:0,ang:-Math.PI/2,spin:0,spn:false,cmb:1,tr:"",trT:0,lC:0,aC:0,bC:0,tier:1,stride:0};
+  let yaw=0,pitch=0.56,zoom=0.92,drag=false,lx=0,ly=0;
+
+  const cv=document.getElementById("viewport3d");if(!cv)return;
+  const c=cv.getContext("2d");
+  const rsz=()=>{cv.width=window.innerWidth;cv.height=window.innerHeight;};rsz();window.addEventListener("resize",rsz);
+
+  function logR(m){const e=document.getElementById("rewardLog");if(e)e.innerHTML="<div>"+m+"</div>"+e.innerHTML;}
+  function addSparks(x,y,col,n){
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2,sp=0.8+Math.random()*2.8;
+      sparks.push({x,y,z:4+Math.random()*10,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vz:1.2+Math.random()*2,life:18+Math.floor(Math.random()*12),col});
+    }
+  }
+  function beep(hi){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!actx)actx=new AC();if(actx.state==="suspended")actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain(),f=grooves[gi].freq;o.type=hi?"triangle":"sine";o.frequency.setValueAtTime(hi?f*2:f,t);o.frequency.exponentialRampToValueAtTime(hi?f*3:f*0.5,t+0.12);g.gain.setValueAtTime(hi?0.05:0.022,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.13);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.14);}catch(_e){}}
+
+  window.pullLiveSkins=function(){
+    if(!liveS){sImg=null;return;}
+    const bw=typeof state==="object"&&state&&state.stage===1;
+    const u1=(bw?"renders/01_myrtle_broadway_0017.png":"renders/00_bushwick_rink_0004.png")+"?t="+Date.now();
+    const u2=(bw?"renders/00_bushwick_rink_0004.png":"renders/01_myrtle_broadway_0017.png")+"?t="+Date.now();
+    const im=new Image();
+    im.onload=()=>{sImg=im;};
+    im.onerror=()=>{const im2=new Image();im2.onload=()=>{sImg=im2;};im2.src=u2;};
+    im.src=u1;
+  };
+  const pSkin=window.toggleLiveSkin;window.toggleLiveSkin=function(){if(typeof pSkin==="function")pSkin();liveS=!liveS;pullLiveSkins();};
+  const pStg=window.setStage;if(typeof pStg==="function"){window.setStage=function(){const r=pStg.apply(this,arguments);setTimeout(pullLiveSkins,80);return r;};}
+
+  window.cycleSkateVibe=function(){vi=(vi+1)%vibes.length;const b=document.getElementById("btnVibe");if(b)b.textContent="VIBE: "+vibes[vi].name;addSparks(sk.x,sk.y,vibes[vi].boot,14);beep(false);};
+  window.cycleGrooveTrack=function(){gi=(gi+1)%grooves.length;const b=document.getElementById("btnGroove");if(b)b.textContent="GROOVE: "+grooves[gi].name;beep(true);};
+  window.triggerSkateTrick=function(){
+    const trs=["360 RINKSIDE SPIN","BROADWAY SOUL CARVE","RON G GROOVE SNAP","SWITCH CROSSOVER"];
+    sk.spn=true;sk.spin=0;sk.trT=38;sk.tr=trs[Math.floor(Math.random()*trs.length)];sk.cmb=Math.min(sk.cmb+1,8);
+    if(typeof state==="object"&&state&&typeof state.tokens==="number"){state.tokens+=2*sk.cmb;if(typeof updateHud==="function")updateHud();}
+    addSparks(sk.x,sk.y,vibes[vi].boot,18);beep(true);
+  };
+  window.toggleEarnModal=function(s){const m=document.getElementById("earnModal");if(m)m.style.display=s?"flex":"none";};
+  window.claimRewardChannel=function(ch,a){if(typeof state==="object"&&state&&typeof state.tokens==="number"){state.tokens+=a;if(typeof updateHud==="function")updateHud();}logR("+"+a+" "+ch);beep(true);};
+  window.buySkateUpgrade=function(cost){
+    if(typeof state==="object"&&state&&typeof state.tokens==="number"){
+      if(state.tokens<cost){logR("Need "+cost);return;}
+      state.tokens-=cost;sk.tier+=1;if(typeof updateHud==="function")updateHud();
+    }
+    cycleSkateVibe();triggerSkateTrick();logR("Tier "+sk.tier+" (-"+cost+")");
+  };
+
+  cv.addEventListener("mousedown",e=>{drag=true;lx=e.clientX;ly=e.clientY;});
+  window.addEventListener("mouseup",()=>{drag=false;});
+  window.addEventListener("mousemove",e=>{if(!drag)return;yaw+=(e.clientX-lx)*0.006;pitch=Math.max(0.28,Math.min(1.12,pitch+(e.clientY-ly)*0.005));lx=e.clientX;ly=e.clientY;});
+  cv.addEventListener("wheel",e=>{zoom=Math.max(0.6,Math.min(1.5,zoom+e.deltaY*0.0007));},{passive:true});
+  window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="e"||k==="shift")triggerSkateTrick();});
+  window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+
+  function p3(x,y,z){
+    const cy=Math.cos(yaw),sy=Math.sin(yaw),rx=x*cy-z*sy,rz=x*sy+z*cy;
+    const cp=Math.cos(pitch),sp=Math.sin(pitch),ry=y*cp-rz*sp,dz=y*sp+rz*cp+430*zoom;
+    const f=560/Math.max(150,dz);
+    return{sx:cv.width*0.5+rx*f,sy:cv.height*0.58-ry*f,sc:f,depth:dz};
+  }
+
+  pullLiveSkins();
+  const hud=document.createElement("div");
+  hud.style.cssText="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:20;font-family:monospace;font-size:12px;font-weight:bold;color:#e2e8f0;text-align:center;pointer-events:none;background:rgba(9,13,22,0.72);border:1px solid rgba(148,163,184,0.22);padding:6px 14px;border-radius:999px;backdrop-filter:blur(6px);";
+  document.body.appendChild(hud);
+
+  function draw3DGate(gx,gy,col,glowCol,label){
+    const w=26,h=58;
+    const bL=p3(gx-w,gy,0),bR=p3(gx+w,gy,0),tL=p3(gx-w,gy,h),tR=p3(gx+w,gy,h);
+    c.save();
+    // Floor pad
+    c.fillStyle=glowCol;
+    c.beginPath();c.ellipse((bL.sx+bR.sx)*0.5,(bL.sy+bR.sy)*0.5,32*bL.sc,14*bL.sc,0,0,Math.PI*2);c.fill();
+    // Translucent energy field
+    c.fillStyle=glowCol;
+    c.beginPath();c.moveTo(bL.sx,bL.sy);c.lineTo(tL.sx,tL.sy);c.lineTo(tR.sx,tR.sy);c.lineTo(bR.sx,bR.sy);c.closePath();c.fill();
+    // Gate frame posts + crossbar
+    c.strokeStyle=col;c.lineWidth=3.5;
+    c.beginPath();c.moveTo(bL.sx,bL.sy);c.lineTo(tL.sx,tL.sy);c.lineTo(tR.sx,tR.sy);c.lineTo(bR.sx,bR.sy);c.stroke();
+    // Gate tag
+    c.fillStyle=col;c.font="bold 10px monospace";c.textAlign="center";
+    c.fillText(label,(tL.sx+tR.sx)*0.5,Math.min(tL.sy,tR.sy)-6);
+    c.restore();
+  }
+
+  function loop3D(ts){
+    requestAnimationFrame(loop3D);
+    const st=((keys["arrowright"]||keys["d"])?1:0)-((keys["arrowleft"]||keys["a"])?1:0);
+    const th=((keys["arrowup"]||keys["w"])?1:0)-((keys["arrowdown"]||keys["s"])?0.85:0);
+    const bst=keys[" "]?1.55:1;
+    sk.ang+=st*(keys[" "]?0.072:0.056);
+    const fx=Math.cos(sk.ang),fy=Math.sin(sk.ang),acc=th>0?0.36:(th<0?0.28:0);
+    sk.vx=(sk.vx+fx*th*acc*bst)*0.92;sk.vy=(sk.vy+fy*th*acc*bst)*0.92;
+    sk.x+=sk.vx;sk.y+=sk.vy;
+
+    const R=195;
+    const d=Math.hypot(sk.x,sk.y);
+    if(d>R-8){sk.x=(sk.x/d)*(R-8);sk.y=(sk.y/d)*(R-8);sk.vx*=-0.35;sk.vy*=-0.35;}
+
+    const spd=Math.hypot(sk.vx,sk.vy);
+    sk.stride+=spd*0.22;
+    const dir=(sk.vx*fx+sk.vy*fy)>=-0.05?"FWD":"REV";
+    const v=vibes[vi],g=grooves[gi];
+
+    if(ts){const b=Math.floor((ts/1000)*(g.bpm/60));if(b!==lastB&&spd>0.45){lastB=b;beep(false);}}
+    if(sk.spn){sk.spin+=0.26;if(sk.spin>=Math.PI*2){sk.spn=false;sk.spin=0;}}
+    if(sk.trT>0){sk.trT--;if(sk.trT===0){sk.tr="";sk.cmb=1;}}
+    if(sk.lC>0)sk.lC--;if(sk.aC>0)sk.aC--;if(sk.bC>0)sk.bC--;
+
+    if(d>152&&sk.lC===0&&spd>1.0){sk.lC=110;if(typeof addLap==="function")addLap();addSparks(sk.x,sk.y,v.boot,12);}
+    if(Math.hypot(sk.x-95,sk.y+15)<42&&sk.aC===0){sk.aC=90;if(typeof hitGate==="function")hitGate("GATE_A_CYAN");addSparks(sk.x,sk.y,"#22d3ee",14);}
+    if(Math.hypot(sk.x+95,sk.y+15)<42&&sk.bC===0){sk.bC=90;if(typeof hitGate==="function")hitGate("GATE_B_ORANGE");addSparks(sk.x,sk.y,"#fb923c",14);}
+    if(keys[" "]&&spd>0.8)addSparks(sk.x,sk.y,v.trail,1);
+    if(spd>0.2){trail.push({x:sk.x,y:sk.y});if(trail.length>75)trail.shift();}
+
+    // 1. Atmospheric gradient sky
+    const skyGrad=c.createLinearGradient(0,0,0,cv.height);
+    skyGrad.addColorStop(0,v.skyTop);
+    skyGrad.addColorStop(1,v.skyBot);
+    c.fillStyle=skyGrad;
+    c.fillRect(0,0,cv.width,cv.height);
+
+    // 2. Seamless full-bleed stage backdrop with soft vignette mask (no floating rectangle edges)
+    if(sImg&&liveS){
+      c.save();
+      c.globalAlpha=0.34;
+      const scale=Math.max(cv.width/Math.max(1,sImg.width),(cv.height*0.62)/Math.max(1,sImg.height));
+      const dw=sImg.width*scale,dh=sImg.height*scale;
+      c.drawImage(sImg,(cv.width-dw)*0.5,0,dw,dh);
+      const fade=c.createLinearGradient(0,cv.height*0.28,0,cv.height*0.66);
+      fade.addColorStop(0,"rgba(9,7,6,0)");
+      fade.addColorStop(1,v.skyBot);
+      c.globalAlpha=1;
+      c.fillStyle=fade;
+      c.fillRect(0,cv.height*0.26,cv.width,cv.height*0.44);
+      c.restore();
+    }
+
+    // 3. Grounded 3D Rink Deck (outer rim + wood/terrazzo radial gradient + inner groove lanes)
+    const ctr=p3(0,0,0);
+    c.save();
+    c.beginPath();
+    for(let i=0;i<=72;i++){
+      const a=(i/72)*Math.PI*2,pt=p3(Math.cos(a)*R,Math.sin(a)*R,0);
+      if(i===0)c.moveTo(pt.sx,pt.sy);else c.lineTo(pt.sx,pt.sy);
+    }
+    c.closePath();
+    const deckGrad=c.createRadialGradient(ctr.sx,ctr.sy,10,ctr.sx,ctr.sy,220*ctr.sc);
+    deckGrad.addColorStop(0,v.floorA);
+    deckGrad.addColorStop(1,v.floorB);
+    c.fillStyle=deckGrad;
+    c.fill();
+    c.lineWidth=3.5;
+    c.strokeStyle=v.ring;
+    c.stroke();
+
+    // Inner track lanes & center medallion
+    for(const laneR of [150,105,52]){
+      c.beginPath();
+      for(let i=0;i<=64;i++){
+        const a=(i/64)*Math.PI*2,pt=p3(Math.cos(a)*laneR,Math.sin(a)*laneR,0);
+        if(i===0)c.moveTo(pt.sx,pt.sy);else c.lineTo(pt.sx,pt.sy);
+      }
+      c.strokeStyle=laneR===150?v.glow:"rgba(255,255,255,0.06)";
+      c.lineWidth=laneR===150?2:1.2;
+      c.stroke();
+    }
+    c.restore();
+
+    // 4. Backstage DJ Booth / Viaduct Arch at north end of rink
+    const djL=p3(-52,-155,0),djR=p3(52,-155,0),djTL=p3(-52,-155,34),djTR=p3(52,-155,34);
+    c.save();
+    c.fillStyle="rgba(15,23,42,0.85)";
+    c.beginPath();c.moveTo(djL.sx,djL.sy);c.lineTo(djTL.sx,djTL.sy);c.lineTo(djTR.sx,djTR.sy);c.lineTo(djR.sx,djR.sy);c.closePath();c.fill();
+    c.strokeStyle=v.ring;c.lineWidth=2;c.stroke();
+    c.fillStyle=v.boot;c.font="bold 10px monospace";c.textAlign="center";
+    c.fillText("S2UD10Z // DJ BOOTH",(djTL.sx+djTR.sx)*0.5,(djTL.sy+djL.sy)*0.5+4);
+    c.restore();
+
+    // 5. Shaded 3D Arena Pillars
+    for(const [px,py] of [[-155,-95],[155,-95],[-155,95],[155,95]]){
+      const b0=p3(px,py,0),t0=p3(px,py,110);
+      const pw=Math.max(5,12*b0.sc);
+      c.save();
+      c.fillStyle="rgba(0,0,0,0.4)";
+      c.beginPath();c.ellipse(b0.sx,b0.sy,pw*1.1,pw*0.5,0,0,Math.PI*2);c.fill();
+      const pg=c.createLinearGradient(b0.sx-pw*0.5,0,b0.sx+pw*0.5,0);
+      pg.addColorStop(0,"#1e293b");pg.addColorStop(0.5,"#475569");pg.addColorStop(1,"#0f172a");
+      c.fillStyle=pg;
+      c.fillRect(t0.sx-pw*0.5,t0.sy,pw,Math.max(12,b0.sy-t0.sy));
+      c.fillStyle=v.ring;
+      c.fillRect(t0.sx-pw*0.65,t0.sy,pw*1.3,3);
+      c.restore();
+    }
+
+    // 6. Grounded 3D Gates A & B
+    draw3DGate(95,-15,"#22d3ee","rgba(34,211,238,0.16)","GATE A +5");
+    draw3DGate(-95,-15,"#fb923c","rgba(251,146,60,0.16)","GATE B +5");
+
+    // 7. Glowing Groove Trail
+    if(trail.length>1){
+      c.save();
+      c.strokeStyle=v.trail;
+      c.lineWidth=keys[" "]?5:3.2;
+      c.lineCap="round";
+      c.beginPath();
+      trail.forEach((p,i)=>{const pt=p3(p.x,p.y,2);if(i===0)c.moveTo(pt.sx,pt.sy);else c.lineTo(pt.sx,pt.sy);});
+      c.stroke();
+      c.restore();
+    }
+
+    // 8. 3D Spark Particles
+    for(let i=sparks.length-1;i>=0;i--){
+      const sp=sparks[i];
+      sp.x+=sp.vx;sp.y+=sp.vy;sp.z=Math.max(0,sp.z+sp.vz);sp.vz-=0.18;sp.life--;
+      const pt=p3(sp.x,sp.y,sp.z);
+      c.fillStyle=sp.col;
+      c.fillRect(pt.sx-2,pt.sy-2,4,4);
+      if(sp.life<=0)sparks.splice(i,1);
+    }
+
+    // 9. Readable 3D Skater Character + Custom Skates
+    const footPt=p3(sk.x,sk.y,0);
+    const hipPt=p3(sk.x,sk.y,18);
+    const headPt=p3(sk.x,sk.y,38);
+    const s=footPt.sc*1.25;
+    const bounce=Math.abs(Math.sin(sk.stride))*3*s;
+
+    c.save();
+    // Ground contact shadow
+    c.fillStyle="rgba(0,0,0,0.55)";
+    c.beginPath();c.ellipse(footPt.sx,footPt.sy,18*s,9*s,0,0,Math.PI*2);c.fill();
+
+    // Custom Skates oriented along heading + spin
+    c.save();
+    c.translate(footPt.sx,footPt.sy);
+    c.scale(s,s*0.72);
+    c.rotate(sk.ang+sk.spin);
+    // Heading chevron
+    c.fillStyle="#ffffff";
+    c.beginPath();c.moveTo(22,0);c.lineTo(13,-5);c.lineTo(13,5);c.closePath();c.fill();
+    for(const side of [-8,8]){
+      const strideOff=Math.sin(sk.stride)*(side>0?3.5:-3.5);
+      c.fillStyle=v.plate;c.fillRect(-12+strideOff,side-4,24,8);
+      c.fillStyle=v.boot;c.fillRect(-9+strideOff,side-3,16,6);
+      c.fillStyle=v.wheel;
+      for(const wx of [-7,7])for(const wy of [side-4.5,side+4.5]){c.beginPath();c.arc(wx+strideOff,wy,2.6,0,Math.PI*2);c.fill();}
+    }
+    c.restore();
+
+    // Upright 3D torso, jacket & head above skates
+    const bodyX=hipPt.sx,bodyY=hipPt.sy-bounce;
+    c.strokeStyle="#cbd5e1";c.lineWidth=3.5*s;
+    c.beginPath();c.moveTo(footPt.sx-5*s,footPt.sy);c.lineTo(bodyX,bodyY);c.moveTo(footPt.sx+5*s,footPt.sy);c.lineTo(bodyX,bodyY);c.stroke();
+
+    c.fillStyle=v.jacket;
+    c.beginPath();c.roundRect(bodyX-8*s,headPt.sy+6*s-bounce,16*s,Math.max(10,bodyY-(headPt.sy+6*s-bounce)),4*s);c.fill();
+    c.strokeStyle="#0f172a";c.lineWidth=1.5;c.stroke();
+
+    c.fillStyle="#d99b66";
+    c.beginPath();c.arc(headPt.sx,headPt.sy-bounce,6.5*s,0,Math.PI*2);c.fill();
+    c.fillStyle=v.boot;
+    c.fillRect(headPt.sx-6.5*s,headPt.sy-6.5*s-bounce,13*s,3.5*s);
+    c.restore();
+
+    hud.innerHTML="3D LIVE SKIN &bull; "+dir+" "+(spd*14).toFixed(1)+" MPH &bull; "+g.bpm+" BPM &bull; TIER "+sk.tier+
+      (sk.tr?"<div style='color:#facc15;font-size:13px;margin-top:3px;'>"+sk.tr+" x"+sk.cmb+"</div>":"");
+  }
+  requestAnimationFrame(loop3D);
+})();
+</script>
+
+</body>
+</html>

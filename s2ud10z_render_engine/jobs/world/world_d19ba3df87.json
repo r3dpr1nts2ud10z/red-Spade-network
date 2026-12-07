@@ -1,0 +1,68 @@
+{
+  "job_id": "world_d19ba3df87",
+  "channel_id": "red-spade-main",
+  "title": "Untitled Feature Film",
+  "framing": "educational_parody",
+  "blender": {
+    "blend_file": "/opt/s2ud10z/scenes/nyc_stage_piranha.blend",
+    "scene_script": "stage_block.py",
+    "fps": 24,
+    "width": 1920,
+    "height": 1080
+  },
+  "comfyui": {
+    "url": "http://127.0.0.1:8188",
+    "workflow_json": "/opt/s2ud10z/workflows/muppet_ltx_sync.json",
+    "denoise": 0.65,
+    "prompt_style": "R3DPR1NT digital twin, 90s_nyc_cyber, lat 40.7544 lon -73.9855, cinematic 3D architecture, volumetric street lighting"
+  },
+  "audio": {
+    "voiceover_wav": "test_vo.wav",
+    "music_bed": "",
+    "target_lufs": -14.0
+  },
+  "output": {
+    "out_dir": "out/rsn_movie_template",
+    "hls_playlist": "master.m3u8",
+    "mp4_master": "movie_1080p.mp4"
+  },
+  "media_type": "movie",
+  "cinema_meta": {
+    "aspect_ratio": "2.39:1",
+    "fps": 24,
+    "act_count": 3
+  },
+  "verbage": {
+    "cues": [
+      {
+        "at_sec": 0.0,
+        "phrase": "light up the ave"
+      },
+      {
+        "at_sec": 2.5,
+        "phrase": "pull back wide"
+      },
+      {
+        "at_sec": 6.0,
+        "phrase": "push in tight"
+      }
+    ]
+  },
+  "geospatial": {
+    "chunk_id": "world_d19ba3df87",
+    "center": {
+      "lat": 40.754407,
+      "lon": -73.9855
+    },
+    "radius_m": 200.0,
+    "bbox": {
+      "south": 40.752610377650015,
+      "west": -73.98787173242232,
+      "north": 40.756203622349986,
+      "east": -73.98312826757768
+    },
+    "osm_json": "/opt/s2ud10z/world_cache/world_d19ba3df87_osm.json",
+    "element_count": 2822,
+    "style_preset": "90s_nyc_cyber"
+  }
+}

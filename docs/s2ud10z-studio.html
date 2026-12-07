@@ -730,5 +730,120 @@ MAIN SCENE CUT: Back to the heat before the brakes lock.</textarea>
     document.getElementById('feedBox').value = JSON.stringify(CLEAN_FEED, null, 2) + '\n';
     checkFeed(false);
   </script>
+
+<section id="rsn-render-hook-panel" style="margin:20px 0;padding:18px;border:1px solid #333;border-radius:10px;background:#111318;color:#f3f4f6;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+    <div>
+      <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#f59e0b;">04 · Render Engine &amp; 1988 VHS Hook</div>
+      <h3 style="margin:2px 0 0;font-size:18px;">Video-to-Video (V2V), Image-to-Video (I2V) &amp; Direct Command Builder</h3>
+    </div>
+    <span id="rsnHookBadge" style="padding:4px 10px;border-radius:999px;background:#1f2937;color:#34d399;font-size:12px;">MODE: V2V · VHS: ON</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px;">
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cbd5e1;">
+      Render Mode
+      <select id="rsnRenderMode" style="padding:8px;border-radius:6px;background:#1b1f27;color:#fff;border:1px solid #374151;">
+        <option value="v2v" selected>Video-to-Video (V2V — OpenBVE / 3D clips)</option>
+        <option value="i2v">Image-to-Video (I2V — Still keyframe)</option>
+        <option value="direct">Direct (Blender / MP4 pass-through)</option>
+      </select>
+    </label>
+
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cbd5e1;">
+      Job ID
+      <input id="rsnJobId" type="text" value="rsn_bve_vhs_01" style="padding:8px;border-radius:6px;background:#1b1f27;color:#fff;border:1px solid #374151;" />
+    </label>
+
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cbd5e1;">
+      Channel / Slot
+      <input id="rsnChannelId" type="text" value="main" style="padding:8px;border-radius:6px;background:#1b1f27;color:#fff;border:1px solid #374151;" />
+    </label>
+
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cbd5e1;">
+      Input Media Path (OpenBVE / Render / Frame)
+      <input id="rsnInputPath" type="text" value="docs/s2ud10z_render_engine/out/rsn_ep_002/episode.mp4" style="padding:8px;border-radius:6px;background:#1b1f27;color:#fff;border:1px solid #374151;" />
+    </label>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;">
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cbd5e1;">
+      Episode Title
+      <input id="rsnEpisodeTitle" type="text" value="Lorimer St 1988 BVE VHS Cut" style="padding:8px;border-radius:6px;background:#1b1f27;color:#fff;border:1px solid #374151;" />
+    </label>
+
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cbd5e1;">
+      I2V / V2V Endpoint URL
+      <input id="rsnAiEndpoint" type="text" placeholder="https://your-i2v-v2v-worker/generate" style="padding:8px;border-radius:6px;background:#1b1f27;color:#fff;border:1px solid #374151;" />
+    </label>
+  </div>
+
+  <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cbd5e1;margin-bottom:12px;">
+    I2V / V2V Style Prompt (1988 NYC OpenBVE Transit Default)
+    <input id="rsnAiPrompt" type="text" value="1988 NYC elevated subway station railfanning, classic MTA rolling stock, handheld VHS camcorder, warm sodium lights, subtle tape grain" style="padding:8px;border-radius:6px;background:#1b1f27;color:#fff;border:1px solid #374151;" />
+  </label>
+
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+    <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+      <input id="rsnVhsToggle" type="checkbox" checked />
+      <span>1988–1990s VHS Camcorder Grade + Timecode (<code>RSN_VHS_GRADE=1</code>)</span>
+    </label>
+    <button id="rsnCopyCmdBtn" type="button" style="padding:8px 14px;border-radius:6px;border:0;background:#dc2626;color:#fff;font-weight:600;cursor:pointer;">Copy Command</button>
+  </div>
+
+  <pre id="rsnGeneratedCmd" style="margin:0;padding:12px;border-radius:8px;background:#090b0f;color:#e5e7eb;overflow-x:auto;font-size:12px;line-height:1.45;"></pre>
+</section>
+
+<script>
+(function() {
+  const esc = (s) => String(s || "").replace(/"/g, '\"');
+  const els = {
+    mode: document.getElementById("rsnRenderMode"),
+    job: document.getElementById("rsnJobId"),
+    chan: document.getElementById("rsnChannelId"),
+    inp: document.getElementById("rsnInputPath"),
+    title: document.getElementById("rsnEpisodeTitle"),
+    ep: document.getElementById("rsnAiEndpoint"),
+    prompt: document.getElementById("rsnAiPrompt"),
+    vhs: document.getElementById("rsnVhsToggle"),
+    badge: document.getElementById("rsnHookBadge"),
+    out: document.getElementById("rsnGeneratedCmd"),
+    btn: document.getElementById("rsnCopyCmdBtn"),
+  };
+  if (!els.out) return;
+
+  function renderCmd() {
+    const mode = els.mode.value;
+    const vhs = els.vhs.checked ? "1" : "0";
+    els.badge.textContent = `MODE: ${mode.toUpperCase()} · VHS: ${vhs === "1" ? "ON" : "OFF"}`;
+
+    const envParts = [];
+    if (mode === "i2v" || mode === "v2v") {
+      envParts.push(`RSN_MODE=${mode}`);
+      if (els.ep.value.trim()) envParts.push(`RSN_AI_ENDPOINT="${esc(els.ep.value.trim())}"`);
+      if (els.prompt.value.trim()) envParts.push(`RSN_PROMPT="${esc(els.prompt.value.trim())}"`);
+    }
+    if (vhs === "1") envParts.push("RSN_VHS_GRADE=1");
+
+    const prefix = envParts.length ? envParts.join(" ") + " " : "";
+    els.out.textContent = `${prefix}./publish_stream.sh "${esc(els.inp.value.trim())}" "${esc(els.job.value.trim())}" "${esc(els.chan.value.trim())}" "${esc(els.title.value.trim())}"`;
+  }
+
+  [els.mode, els.job, els.chan, els.inp, els.title, els.ep, els.prompt, els.vhs].forEach((el) => {
+    el.addEventListener("input", renderCmd);
+    el.addEventListener("change", renderCmd);
+  });
+
+  els.btn.addEventListener("click", () => {
+    navigator.clipboard?.writeText(els.out.textContent);
+    const prev = els.btn.textContent;
+    els.btn.textContent = "Copied!";
+    setTimeout(() => { els.btn.textContent = prev; }, 1200);
+  });
+
+  renderCmd();
+})();
+</script>
+
 </body>
 </html>

@@ -20,5 +20,7 @@ if scene.frame_end < scene.frame_start:
     scene.frame_start = 1
     scene.frame_end = 30
 
+scene.frame_start = 1
+scene.frame_end = 1
 scene.render.filepath = os.path.join(out_dir, "block_")
 bpy.ops.render.render(animation=True)
