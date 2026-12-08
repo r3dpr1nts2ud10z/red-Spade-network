@@ -264,6 +264,10 @@
             class="px-2.5 py-1 rounded-lg bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-xs font-semibold text-amber-300 cursor-pointer">
             New Jack Muppet Syndicate
           </button>
+            <button type="button" onclick="loadTriPlotPreset('zynq')"
+                class="px-2.5 py-1 rounded-lg bg-studio-elevated hover:bg-zinc-800 border border-emerald-500/40 text-xs font-semibold text-emerald-300 cursor-pointer">
+                ZynQ Show · 95 Live Tape Busk
+            </button>
         </div>
       </div>
 
@@ -548,7 +552,14 @@ MAIN SCENE CUT: Back to the heat before the brakes lock.</textarea>
         document.getElementById('castMixSelect').value = 'Felt Muppets + Anthro Crew + Live Humans';
         document.getElementById('lineAdapterBox').value =
           'FELT TENOR: Keep the groove steady while the express rolls past.\nANTHRO STEPPER: Slide left on the beat, catch the flash.\nA-PLOT SNAP: Back to the heat before the doors seal.';
-      } else {
+      } else if (mode === 'zynq') {
+        document.getElementById('aPlotInput').value = 'OpenBVE 1988/1995 NYC subway station & rolling stock VHS cold open.';
+        document.getElementById('bPlotInput').value = 'Boombox drops Ron G / DJ Doo Wop 95 Live blend; Muppet & anthro buskers hit aisle lip-sync & moves.';
+        document.getElementById('cPlotInput').value = 'Hat pass, archival DJ shoutout & doors open at the next stop for a fresh scenario.';
+        document.getElementById('castMixSelect').value = 'Felt Muppets + Anthro Crew + Live Humans';
+        document.getElementById('lineAdapterBox').value =
+            'ZYNQ MC: Doors closing—press play on that 95 Live cassette.\nFELT HYPE: Lip-sync the blend down the center aisle, pass the bucket.\nARCHIVAL TAG: Respect to Ron G & DJ Doo Wop—next stop resets the loop.';
+    } else {
         document.getElementById('aPlotInput').value = 'High-stakes tower showdown over the block throne.';
         document.getElementById('bPlotInput').value = 'Side-lane muppet & anthro syndicate re-enacting the boardroom standoff with felt swagger.';
         document.getElementById('cPlotInput').value = 'Syndication cold-open stinger cutting straight into the main feature.';
@@ -557,7 +568,7 @@ MAIN SCENE CUT: Back to the heat before the brakes lock.</textarea>
           'FELT BOSS: Count the stacks in plain sight, zero panic.\nANTHRO HEAVY: Lock the perimeter, keep the spotlight clean.\nSYNDICATE TAG: Roll credits on the hook.';
       }
       buildTriPlot();
-      setToast(`Loaded ${mode === 'subway' ? 'Subway Cart Doo-Wop' : 'New Jack Muppet Syndicate'} plot.`);
+      setToast(`Loaded ${mode === 'subway' ? 'Subway Cart Doo-Wop' : mode === 'zynq' ? 'ZynQ Show · 95 Live Tape Busk' : 'New Jack Muppet Syndicate'} plot.`);
     }
 
     function buildTriPlot() {
