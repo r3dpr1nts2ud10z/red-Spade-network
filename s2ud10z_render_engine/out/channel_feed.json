@@ -134,6 +134,30 @@
           "seg_000.ts"
         ]
       }
+    },
+    {
+      "job_id": "rsn_bve_vhs_02",
+      "channel_id": "Lorimer St 1988 BVE VHS Cut",
+      "title": "main",
+      "updated_at": "2026-12-08T20:53:20.471548+00:00",
+      "streams": {
+        "hls": "https://r3dpr1nts2ud10z.github.io/red-Spade-network/s2ud10z_render_engine/out/rsn_bve_vhs_02/master.m3u8",
+        "mp4": "https://r3dpr1nts2ud10z.github.io/red-Spade-network/s2ud10z_render_engine/out/rsn_bve_vhs_02/episode.mp4"
+      },
+      "files": {
+        "playlist": "master.m3u8",
+        "master": "episode.mp4",
+        "segments": [
+          "seg_000.ts",
+          "seg_001.ts",
+          "seg_002.ts",
+          "seg_003.ts",
+          "seg_004.ts",
+          "seg_005.ts",
+          "seg_006.ts",
+          "seg_007.ts"
+        ]
+      }
     }
   ]
 }
